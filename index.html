@@ -244,7 +244,12 @@
     /* ── DROPDOWN ── */
     .nav-links li { position: relative; }
     .nav-dropdown {
-      display: none;
+      /* Langsames Ein- und Ausblenden statt hartem Umschalten:
+         unsichtbar = nicht klickbar (visibility), Dauer in --dropdown-fade */
+      --dropdown-fade: 0.55s;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--dropdown-fade) ease, visibility 0s linear var(--dropdown-fade);
       position: absolute;
       top: 100%;
       left: 50%;
@@ -280,7 +285,14 @@
     .nav-dropdown a:last-child { border-bottom: none; }
     .nav-dropdown a:hover { color: var(--accent); background: rgba(255,255,255,0.03); }
     .nav-links li:hover .nav-dropdown,
-    .nav-links li:focus-within .nav-dropdown { display: block; }
+    .nav-links li:focus-within .nav-dropdown {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity var(--dropdown-fade) ease, visibility 0s linear 0s;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .nav-dropdown { --dropdown-fade: 0.01s; }
+    }
 
     /* Scrollbares Menü für die Veranstaltungen */
     .nav-dropdown-scroll {
@@ -1329,19 +1341,20 @@
 
   <!-- ── MOBILE NAV OVERLAY ── -->
   <div class="mobile-nav" id="mobileNav">
-    <a href="#films" onclick="closeMobileNav()" data-i18n="nav-films">Filmemacher</a>
+    <a href="#films" onclick="closeMobileNav()" data-i18n="nav-films">Filme</a>
     <div class="mobile-nav-sub">
       <a href="#film-transformation" onclick="closeMobileNav()" style="font-size:0.72rem;color:var(--muted);">Die Große Transformation</a>
       <a href="#films" onclick="closeMobileNav()" style="font-size:0.72rem;color:var(--muted);">Cycling Cities</a>
       <a href="#film-baku" onclick="closeMobileNav()" style="font-size:0.72rem;color:var(--muted);">Cycling to COP29</a>
     </div>
-    <a href="#books" onclick="closeMobileNav()" data-i18n="nav-books">Autor</a>
+    <a href="#podcast" onclick="closeMobileNav()" data-i18n="nav-podcast">Podcast</a>
+    <a href="#books" onclick="closeMobileNav()" data-i18n="nav-books">Bücher</a>
     <details class="mobile-nav-artikel">
-      <summary data-i18n="nav-journalist">Journalist</summary>
+      <summary data-i18n="nav-journalist">Artikel</summary>
       <div class="mobile-nav-artikel-liste" id="mobileArticles"></div>
     </details>
-    <a href="#talks" onclick="closeMobileNav()" data-i18n="nav-talks">Keynote Speaker</a>
-    <a href="#events" onclick="closeMobileNav()" data-i18n="nav-events">Herbst-Tour</a>
+    <a href="#talks" onclick="closeMobileNav()" data-i18n="nav-talks">Vorträge</a>
+    <a href="#events" onclick="closeMobileNav()" data-i18n="nav-events">Aktuelle Auftritte</a>
     <a href="#about" onclick="closeMobileNav()" data-i18n="nav-about">Über mich</a>
     <a href="#contact" onclick="closeMobileNav()" data-i18n="nav-contact">Kontakt</a>
   </div>
@@ -1352,21 +1365,22 @@
     <div class="nav-right">
       <ul class="nav-links">
         <li>
-          <a href="#films" data-i18n="nav-films" style="cursor:default;">Filmemacher</a>
+          <a href="#films" data-i18n="nav-films" style="cursor:default;">Filme</a>
           <div class="nav-dropdown">
             <a href="#film-transformation">Die Große Transformation</a>
             <a href="#films">Cycling Cities</a>
             <a href="#film-baku">Cycling to COP29</a>
           </div>
         </li>
+        <li><a href="#podcast" data-i18n="nav-podcast">Podcast</a></li>
         <li>
-          <a href="#books" data-i18n="nav-books" style="cursor:default;">Autor</a>
+          <a href="#books" data-i18n="nav-books" style="cursor:default;">Bücher</a>
           <div class="nav-dropdown">
             <a href="#book-cycling-cities">Cycling Cities – eine leise Revolution der Städte</a>
           </div>
         </li>
         <li>
-          <a href="#" data-i18n="nav-journalist" role="button" aria-haspopup="true" style="cursor:default;" onclick="return false;">Journalist</a>
+          <a href="#" data-i18n="nav-journalist" role="button" aria-haspopup="true" style="cursor:default;" onclick="return false;">Artikel</a>
           <div class="nav-dropdown nav-dropdown-scroll nav-dropdown-artikel" id="articlesDropdown">
             <span class="artikel-medium">taz</span>
             <a href="https://taz.de/EU-vs-Klimakrise/!6123015/" target="_blank" rel="noopener">Wie der Green Deal zu scheitern droht</a>
@@ -1409,7 +1423,7 @@
           </div>
         </li>
         <li class="nav-keynotes">
-          <a href="#talks" data-i18n="nav-talks">Keynote Speaker</a>
+          <a href="#talks" data-i18n="nav-talks">Vorträge</a>
           <div class="nav-dropdown">
             <a href="#keynote-cycling-cities" data-i18n="talks-topic-1">Keynote Cycling Cities</a>
             <a href="#keynote-fahrradstadt" data-i18n="talks-topic-2">Keynote „Die fahrradgerechte Stadt“</a>
@@ -1419,7 +1433,7 @@
           </div>
         </li>
         <li>
-          <a href="#events" data-i18n="nav-events">Herbst-Tour</a>
+          <a href="#events" data-i18n="nav-events">Aktuelle Auftritte</a>
           <div class="nav-dropdown nav-dropdown-scroll" id="eventsDropdown"></div>
         </li>
         <li><a href="#about"   data-i18n="nav-about">Über mich</a></li>
@@ -1696,6 +1710,19 @@
   </section>
 
   <!-- ── BÜCHER ── -->
+  <section id="podcast" style="background: var(--bg); padding: 7rem 4rem; scroll-margin-top: 5.5rem;">
+    <div style="max-width: 760px; margin: 0 auto;">
+      <p class="section-label" data-i18n="podcast-label">Podcast</p>
+      <div class="divider"></div>
+      <h2 style="margin-bottom: 1.5rem;" data-i18n="podcast-title">Die Große Transformation</h2>
+      <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.9;" data-i18n="podcast-p1">Ein neuer Podcast über die Frage, wie die ökologische Transformation gelingen kann. Er startet Anfang 2027.</p>
+      <a href="#contact" data-i18n="podcast-cta"
+        style="margin-top:2rem; display:inline-block; border: 1px solid rgba(200,184,130,0.5); color: var(--accent); text-decoration:none; padding: 0.7rem 2rem; font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; transition: background 0.25s, color 0.25s;"
+        onmouseover="this.style.background='var(--accent)';this.style.color='var(--bg)'"
+        onmouseout="this.style.background='transparent';this.style.color='var(--accent)'">Zusammenarbeit anfragen</a>
+    </div>
+  </section>
+
   <section id="books" style="background: var(--bg2);">
     <p class="section-label" data-i18n="books-label">Publikationen</p>
     <div class="divider"></div>
@@ -2155,12 +2182,17 @@
     /* ── TRANSLATIONS ── */
     const translations = {
       de: {
-        'nav-films':        'Filmemacher',
-        'nav-books':        'Autor',
-        'nav-journalist':   'Journalist',
-        'nav-talks':        'Keynote Speaker',
+        'nav-films':        'Filme',
+        'nav-podcast':      'Podcast',
+        'podcast-label':    'Podcast',
+        'podcast-title':    'Die Große Transformation',
+        'podcast-p1':       'Ein neuer Podcast über die Frage, wie die ökologische Transformation gelingen kann. Er startet Anfang 2027.',
+        'podcast-cta':      'Zusammenarbeit anfragen',
+        'nav-books':        'Bücher',
+        'nav-journalist':   'Artikel',
+        'nav-talks':        'Vorträge',
         'nav-about':        'Über mich',
-        'nav-events':       'Herbst-Tour',
+        'nav-events':       'Aktuelle Auftritte',
         'nav-contact':      'Kontakt',
         'hero-subtitle':    'Filmemacher &nbsp;·&nbsp; Autor &nbsp;·&nbsp; Keynote Speaker',
         'hero-cta':         'Filme entdecken',
@@ -2248,12 +2280,17 @@
         'month-april-2027':   'April 2027',
       },
       en: {
-        'nav-films':        'Filmmaker',
-        'nav-books':        'Author',
-        'nav-journalist':   'Journalist',
-        'nav-talks':        'Keynote Speaker',
+        'nav-films':        'Films',
+        'nav-podcast':      'Podcast',
+        'podcast-label':    'Podcast',
+        'podcast-title':    'The Great Transformation',
+        'podcast-p1':       'A new podcast about how the ecological transformation can succeed. It launches in early 2027.',
+        'podcast-cta':      'Propose a collaboration',
+        'nav-books':        'Books',
+        'nav-journalist':   'Articles',
+        'nav-talks':        'Talks',
         'nav-about':        'About',
-        'nav-events':       'Autumn Tour',
+        'nav-events':       'Current Appearances',
         'nav-contact':      'Contact',
         'hero-subtitle':    'Filmmaker &nbsp;·&nbsp; Author &nbsp;·&nbsp; Keynote Speaker',
         'hero-cta':         'Discover Films',
@@ -2341,12 +2378,17 @@
         'month-april-2027':   'April 2027',
       },
       fr: {
-        'nav-films':        'Cinéaste',
-        'nav-books':        'Auteur',
-        'nav-journalist':   'Journaliste',
-        'nav-talks':        'Keynote Speaker',
+        'nav-films':        'Films',
+        'nav-podcast':      'Podcast',
+        'podcast-label':    'Podcast',
+        'podcast-title':    'La Grande Transformation',
+        'podcast-p1':       'Un nouveau podcast sur la question de savoir comment la transformation écologique peut réussir. Lancement début 2027.',
+        'podcast-cta':      'Proposer une collaboration',
+        'nav-books':        'Livres',
+        'nav-journalist':   'Articles',
+        'nav-talks':        'Conférences',
         'nav-about':        'À propos',
-        'nav-events':       'Tournée d\'automne',
+        'nav-events':       'Apparitions actuelles',
         'nav-contact':      'Contact',
         'hero-subtitle':    'Cinéaste &nbsp;·&nbsp; Auteur &nbsp;·&nbsp; Conférencier',
         'hero-cta':         'Découvrir les films',
@@ -2657,7 +2699,7 @@
       });
     })();
 
-    /* Menü "Herbst-Tour": Inhalt aus der Terminliste aufbauen.
+    /* Menü "Aktuelle Auftritte": Inhalt aus der Terminliste aufbauen.
        Läuft nach dem Ausblenden vergangener Termine, zeigt also nur kommende. */
     (function () {
       const menue = document.getElementById('eventsDropdown');
